@@ -1,10 +1,64 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title> 这是我的网页。 </title>
+  <meta charset="UTF-8">
+  <title>我的互动网页</title>
+  <style>
+    body {
+      font-size: 24px;
+      background-color: #f0f8ff;
+    }
+    #bigText {
+      font-size: 32px;
+      color: #c03030;
+    }
+    button {
+      font-size: 22px;
+      padding: 10px 16px;
+      margin: 8px;
+      border-radius: 8px;
+    }
+  </style>
 </head>
 <body>
-<h1> 大家好！如果这能打开，说明网站已经成功运行了！</h1>
-  <h1 style="font-size:48px;">恭喜我吧🎉</h1>
+  <h1>🎉 会动的网页！</h1>
+
+  <p id="bigText">恭喜我吧！</p>
+
+  <p>现在时间：<span id="time"></span></p>
+
+  <button onclick="bigger()">字变大</button>
+  <button onclick="smaller()">字变小</button>
+  <button onclick="changeBg()">换背景</button>
+
+  <script>
+    // 显示时间
+    function showTime() {
+      let now = new Date();
+      document.getElementById("time").innerText = now.toLocaleTimeString();
+    }
+    setInterval(showTime, 1000);
+    showTime();
+
+    // 文字大小
+    let size = 32;
+    function bigger() {
+      size += 8;
+      document.getElementById("bigText").style.fontSize = size + "px";
+    }
+    function smaller() {
+      size -= 8;
+      document.getElementById("bigText").style.fontSize = size + "px";
+    }
+
+    // 随机背景色
+    function changeBg() {
+      let r = Math.floor(Math.random() * 256);
+      let g = Math.floor(Math.random() * 256);
+      let b = Math.floor(Math.random() * 256);
+      document.body.style.backgroundColor = "rgb(" + r + "," + g + "," + b + ")";
+    }
+  </script>
+
 </body>
 </html>
