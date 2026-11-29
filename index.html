@@ -1,81 +1,163 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <title>我的魔法文字</title>
-  <style>
-    body {
-      margin: 0;
-      padding: 20px;
-      font-size: 24px;
-    }
-    #timeBox {
-      position: absolute;
-      top: 16px;
-      right: 20px;
-      font-weight: bold;
-    }
-    #editableText {
-      font-size: 36px;
-      margin: 30px 0;
-      outline: none;
-    }
-    .panel {
-      display: flex;
-      gap: 15px;
-      flex-wrap: wrap;
-    }
-    label {
-      font-size: 20px;
-    }
-  </style>
+    <meta charset="UTF-8">
+    我的魔法文字
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+
+        body {
+            background-color: #f5f6f8;
+            padding: 20px;
+        }
+
+        /* 右上角时间 */
+        .time-box {
+            position: fixed;
+            top: 20px;
+            right: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #222;
+        }
+
+        /* 页面大标题 */
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #222;
+        }
+
+        /* Word风格工具栏 */
+        .tool-bar {
+            background: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .tool-bar button {
+            padding: 6px 14px;
+            font-size: 15px;
+            border: none;
+            border-radius: 4px;
+            background: #eef2f8;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tool-bar button:hover {
+            background: #dce4f2;
+        }
+
+        .tool-bar input[type="color"] {
+            width: 40px;
+            height: 32px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .tool-bar select {
+            padding: 5px;
+            font-size: 15px;
+        }
+
+        /* 编辑区域 */
+        .edit-area {
+            background: #fff;
+            min-height: 400px;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px #00000015;
+            font-size: 28px;
+            outline: none;
+        }
+    </style>
 </head>
 <body>
-  <h1>我的魔法文字 ✨</h1>
 
-  <div id="timeBox">现在时间：<span id="time"></span></div>
+    <!-- 右上角时间 -->
+    <div class="time-box">当前时间：<span id="nowTime"></span></div>
 
-  <div id="editableText" contenteditable="true">
-    点我直接改文字！恭喜我吧🎉
-  </div>
+    <!-- 标题 -->
+    <h1>我的魔法文字 ✨</h1>
 
-  <div class="panel">
-    <label>背景：
-      <input type="color" id="bgColor">
-    </label>
-    <label>文字颜色：
-      <input type="color" id="txtColor">
-    </label>
-  </div>
+    <!-- Word 功能工具栏 -->
+    <div class="tool-bar">
+        <!-- 字号 -->
+        <select id="fontSize">
+            <option value="20">20px</option>
+            <option value="24">24px</option>
+            <option value="28" selected>28px</option>
+            <option value="32">32px</option>
+            <option value="40">40px</option>
+            <option value="48">48px</option>
+            <option value="60">60px</option>
+        </select>
 
-  <script>
-    // 右上角实时时间
-    function showTime() {
-      const now = new Date();
-      document.getElementById("time").innerText = now.toLocaleTimeString();
-    }
-    setInterval(showTime, 1000);
-    showTime();
+        <!-- 字体样式 -->
+        <button onclick="docExec('bold')">加粗</button>
+        <button onclick="docExec('italic')">斜体</button>
+        <button onclick="docExec('underline')">下划线</button>
 
-    // 可编辑文字
-    const textEl = document.getElementById("editableText");
-    const bgPicker = document.getElementById("bgColor");
-    const txtPicker = document.getElementById("txtColor");
+        <!-- 对齐方式 -->
+        <button onclick="docExec('justifyLeft')">左对齐</button>
+        <button onclick="docExec('justifyCenter')">居中</button>
+        <button onclick="docExec('justifyRight')">右对齐</button>
 
-    // 颜色选择器
-    bgPicker.oninput = () => {
-      document.body.style.backgroundColor = bgPicker.value;
-    };
-    txtPicker.oninput = () => {
-      textEl.style.color = txtPicker.value;
-    };
+        <!-- 字体颜色 -->
+        <input type="color" id="colorPick" title="字体颜色">
+        <!-- 页面背景颜色 -->
+        <input type="color" id="bgPick" title="页面背景">
+    </div>
 
-    // 默认颜色
-    bgPicker.value = "#f0f8ff";
-    txtPicker.value = "#c03030";
-    document.body.style.backgroundColor = bgPicker.value;
-    textEl.style.color = txtPicker.value;
-  </script>
+    <!-- 可编辑主区域（点击直接改字） -->
+    <div class="edit-area" contenteditable="true" id="editor">
+        点击这里！可以随便编辑所有文字🎉
+    </div>
+
+
+    <script>
+        // 右上角实时时间
+        function updateTime() {
+            let now = new Date();
+            document.getElementById("nowTime").innerText = now.toLocaleTimeString();
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+
+        // Word通用编辑指令
+        function docExec(cmd) {
+            document.execCommand(cmd, false, null);
+            document.getElementById("editor").focus();
+        }
+
+        // 字号修改
+        document.getElementById("fontSize").onchange = function () {
+            document.getElementById("editor").style.fontSize = this.value + "px";
+        }
+
+        // 字体颜色选择器
+        document.getElementById("colorPick").oninput = function () {
+            document.execCommand("foreColor", false, this.value);
+        }
+
+        // 页面背景颜色
+        document.getElementById("bgPick").oninput = function () {
+            document.body.style.backgroundColor = this.value;
+        }
+    </script>
 
 </body>
 </html>
