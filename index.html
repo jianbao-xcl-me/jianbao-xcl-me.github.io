@@ -2,62 +2,79 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>我的互动网页</title>
+  <title>我的魔法文字</title>
   <style>
     body {
+      margin: 0;
+      padding: 20px;
       font-size: 24px;
-      background-color: #f0f8ff;
     }
-    #bigText {
-      font-size: 32px;
-      color: #c03030;
+    #timeBox {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      font-weight: bold;
     }
-    button {
-      font-size: 22px;
-      padding: 10px 16px;
-      margin: 8px;
-      border-radius: 8px;
+    #editableText {
+      font-size: 36px;
+      margin: 30px 0;
+      outline: none;
+    }
+    .panel {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    label {
+      font-size: 20px;
     }
   </style>
 </head>
 <body>
-  <h1>🎉 会动的网页！</h1>
+  <h1>我的魔法文字 ✨</h1>
 
-  <p id="bigText">恭喜我吧！</p>
+  <div id="timeBox">现在时间：<span id="time"></span></div>
 
-  <p>现在时间：<span id="time"></span></p>
+  <div id="editableText" contenteditable="true">
+    点我直接改文字！恭喜我吧🎉
+  </div>
 
-  <button onclick="bigger()">字变大</button>
-  <button onclick="smaller()">字变小</button>
-  <button onclick="changeBg()">换背景</button>
+  <div class="panel">
+    <label>背景：
+      <input type="color" id="bgColor">
+    </label>
+    <label>文字颜色：
+      <input type="color" id="txtColor">
+    </label>
+  </div>
 
   <script>
-    // 显示时间
+    // 右上角实时时间
     function showTime() {
-      let now = new Date();
+      const now = new Date();
       document.getElementById("time").innerText = now.toLocaleTimeString();
     }
     setInterval(showTime, 1000);
     showTime();
 
-    // 文字大小
-    let size = 32;
-    function bigger() {
-      size += 8;
-      document.getElementById("bigText").style.fontSize = size + "px";
-    }
-    function smaller() {
-      size -= 8;
-      document.getElementById("bigText").style.fontSize = size + "px";
-    }
+    // 可编辑文字
+    const textEl = document.getElementById("editableText");
+    const bgPicker = document.getElementById("bgColor");
+    const txtPicker = document.getElementById("txtColor");
 
-    // 随机背景色
-    function changeBg() {
-      let r = Math.floor(Math.random() * 256);
-      let g = Math.floor(Math.random() * 256);
-      let b = Math.floor(Math.random() * 256);
-      document.body.style.backgroundColor = "rgb(" + r + "," + g + "," + b + ")";
-    }
+    // 颜色选择器
+    bgPicker.oninput = () => {
+      document.body.style.backgroundColor = bgPicker.value;
+    };
+    txtPicker.oninput = () => {
+      textEl.style.color = txtPicker.value;
+    };
+
+    // 默认颜色
+    bgPicker.value = "#f0f8ff";
+    txtPicker.value = "#c03030";
+    document.body.style.backgroundColor = bgPicker.value;
+    textEl.style.color = txtPicker.value;
   </script>
 
 </body>
